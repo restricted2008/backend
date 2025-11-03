@@ -1,0 +1,480 @@
+openapi: 3.0.3
+info:
+  title: KrishiRaksha API
+  description: Production-grade REST backend for KrishiRaksha agricultural traceability platform
+  version: 1.0.0
+  contact:
+    name: KrishiRaksha Team
+    email: support@krishiraksha.com
+
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Local development
+  - url: https://api.krishiraksha.com/api/v1
+    description: Production
+
+tags:
+  - name: Authentication
+    description: User authentication and authorization
+  - name: Batches
+    description: Batch lifecycle management
+  - name: Sync
+    description: Offline synchronization
+  - name: Webhooks
+    description: Blockchain integration webhooks
+  - name: Admin
+    description: Admin and analytics endpoints
+  - name: Wallet
+    description: Wallet and payout management
+  - name: Uploads
+    description: File upload endpoints
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        code:
+          type: string
+          example: SUCCESS
+        message:
+          type: string
+          example: Operation successful
+        data:
+          type: object
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        code:
+          type: string
+          example: ERROR_CODE
+        message:
+          type: string
+          example: Error message
+        details:
+          type: object
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    Batch:
+      type: object
+      properties:
+        id:
+          type: string
+        batchId:
+          type: string
+        produceType:
+          type: string
+        quantity:
+          type: number
+        unit:
+          type: string
+        status:
+          type: string
+          enum: [registered, in_transit, stored, inspected, sold, spoiled]
+        location:
+          type: object
+        harvestDate:
+          type: string
+          format: date
+        qrCode:
+          type: object
+        blockchainAnchored:
+          type: object
+        createdAt:
+          type: string
+          format: date-time
+
+paths:
+  /auth/register:
+    post:
+      tags: [Authentication]
+      summary: Register new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, phone, password, role]
+              properties:
+                name:
+                  type: string
+                phone:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+                role:
+                  type: string
+                  enum: [farmer, distributor, retailer, consumer, admin]
+                language:
+                  type: string
+                fpoId:
+                  type: string
+      responses:
+        '201':
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+        '409':
+          description: Phone already registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/login:
+    post:
+      tags: [Authentication]
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, password]
+              properties:
+                phone:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /batches:
+    post:
+      tags: [Batches]
+      security:
+        - bearerAuth: []
+      summary: Create new batch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [produceType, quantity, harvestDate, location]
+              properties:
+                produceType:
+                  type: string
+                quantity:
+                  type: number
+                unit:
+                  type: string
+                harvestDate:
+                  type: string
+                  format: date
+                location:
+                  type: object
+                  properties:
+                    lat:
+                      type: number
+                    lng:
+                      type: number
+                    address:
+                      type: string
+      responses:
+        '201':
+          description: Batch created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+    
+    get:
+      tags: [Batches]
+      security:
+        - bearerAuth: []
+      summary: Get all batches
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Batches retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  /batches/{batchId}:
+    get:
+      tags: [Batches]
+      security:
+        - bearerAuth: []
+      summary: Get batch by ID
+      parameters:
+        - name: batchId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Batch retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  /batches/{batchId}/generate-qr:
+    post:
+      tags: [Batches]
+      security:
+        - bearerAuth: []
+      summary: Generate QR signing payload
+      parameters:
+        - name: batchId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: QR payload generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  /batches/{batchId}/scan:
+    post:
+      tags: [Batches]
+      summary: Scan batch QR code
+      parameters:
+        - name: batchId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                deviceInfo:
+                  type: object
+      responses:
+        '200':
+          description: Batch scanned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  /sync/push:
+    post:
+      tags: [Sync]
+      security:
+        - bearerAuth: []
+      summary: Push offline operations
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [deviceId, operations]
+              properties:
+                deviceId:
+                  type: string
+                lastSyncAt:
+                  type: string
+                  format: date-time
+                operations:
+                  type: array
+                  items:
+                    type: object
+      responses:
+        '200':
+          description: Sync push processed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  /sync/pull:
+    get:
+      tags: [Sync]
+      security:
+        - bearerAuth: []
+      summary: Pull server events
+      parameters:
+        - name: deviceId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: since
+          in: query
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Sync events retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  /webhooks/blockchain/signed:
+    post:
+      tags: [Webhooks]
+      summary: Webhook for blockchain signed QR
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [qrSigningRequestId, signature, txHash]
+              properties:
+                qrSigningRequestId:
+                  type: string
+                signature:
+                  type: string
+                txHash:
+                  type: string
+                network:
+                  type: string
+                anchoredAt:
+                  type: string
+                  format: date-time
+      responses:
+        '200':
+          description: Webhook processed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  /admin/overview:
+    get:
+      tags: [Admin]
+      security:
+        - bearerAuth: []
+      summary: Get admin overview
+      responses:
+        '200':
+          description: Overview data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  /admin/fraud-alerts:
+    get:
+      tags: [Admin]
+      security:
+        - bearerAuth: []
+      summary: Get fraud alerts
+      responses:
+        '200':
+          description: Fraud alerts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  /wallet/{userId}:
+    get:
+      tags: [Wallet]
+      security:
+        - bearerAuth: []
+      summary: Get wallet balance
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Wallet retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  /uploads:
+    post:
+      tags: [Uploads]
+      security:
+        - bearerAuth: []
+      summary: Upload file
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: File uploaded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+

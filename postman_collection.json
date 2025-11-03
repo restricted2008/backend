@@ -1,0 +1,251 @@
+{
+  "info": {
+    "name": "KrishiRaksha API",
+    "description": "Complete API collection for KrishiRaksha backend",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Farmer\",\n  \"phone\": \"+911234567890\",\n  \"password\": \"password123\",\n  \"role\": \"farmer\",\n  \"language\": \"en\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  var jsonData = pm.response.json();",
+                  "  pm.environment.set('accessToken', jsonData.data.accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+911234567890\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer {{accessToken}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"your-refresh-token\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/token/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "token", "refresh"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Batches",
+      "item": [
+        {
+          "name": "Create Batch",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer {{accessToken}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"produceType\": \"wheat\",\n  \"quantity\": 1000,\n  \"unit\": \"kg\",\n  \"harvestDate\": \"2024-01-15\",\n  \"location\": {\n    \"lat\": 28.7,\n    \"lng\": 77.1,\n    \"address\": \"Test Farm, Test Village\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/batches",
+              "host": ["{{baseUrl}}"],
+              "path": ["batches"]
+            }
+          }
+        },
+        {
+          "name": "Get Batches",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}],
+            "url": {
+              "raw": "{{baseUrl}}/batches?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["batches"],
+              "query": [
+                {"key": "page", "value": "1"},
+                {"key": "limit", "value": "20"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Generate QR",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}],
+            "url": {
+              "raw": "{{baseUrl}}/batches/:batchId/generate-qr",
+              "host": ["{{baseUrl}}"],
+              "path": ["batches", ":batchId", "generate-qr"],
+              "variable": [{"key": "batchId", "value": "your-batch-id"}]
+            }
+          }
+        },
+        {
+          "name": "Scan Batch",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceInfo\": {}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/batches/:batchId/scan",
+              "host": ["{{baseUrl}}"],
+              "path": ["batches", ":batchId", "scan"],
+              "variable": [{"key": "batchId", "value": "your-batch-id"}]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sync",
+      "item": [
+        {
+          "name": "Push Sync",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer {{accessToken}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"device-123\",\n  \"operations\": [\n    {\n      \"opId\": \"op-1\",\n      \"method\": \"POST\",\n      \"path\": \"/batches\",\n      \"body\": {},\n      \"clientTimestamp\": \"2024-01-15T10:00:00Z\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/sync/push",
+              "host": ["{{baseUrl}}"],
+              "path": ["sync", "push"]
+            }
+          }
+        },
+        {
+          "name": "Pull Sync",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}],
+            "url": {
+              "raw": "{{baseUrl}}/sync/pull?deviceId=device-123&since=2024-01-15T00:00:00Z",
+              "host": ["{{baseUrl}}"],
+              "path": ["sync", "pull"],
+              "query": [
+                {"key": "deviceId", "value": "device-123"},
+                {"key": "since", "value": "2024-01-15T00:00:00Z"}
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Webhooks",
+      "item": [
+        {
+          "name": "Blockchain Signed",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"qrSigningRequestId\": \"QR-REQ-...\",\n  \"signature\": \"...\",\n  \"txHash\": \"0x...\",\n  \"network\": \"ethereum\",\n  \"anchoredAt\": \"2024-01-15T10:00:00Z\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/webhooks/blockchain/signed",
+              "host": ["{{baseUrl}}"],
+              "path": ["webhooks", "blockchain", "signed"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Get Overview",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}],
+            "url": {
+              "raw": "{{baseUrl}}/admin/overview",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "overview"]
+            }
+          }
+        },
+        {
+          "name": "Get Fraud Alerts",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}],
+            "url": {
+              "raw": "{{baseUrl}}/admin/fraud-alerts",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "fraud-alerts"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
+

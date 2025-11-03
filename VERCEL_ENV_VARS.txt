@@ -1,0 +1,39 @@
+# ⚡ Copy these to Vercel Environment Variables
+
+NODE_ENV=production
+
+# Database
+MONGO_URI=mongodb+srv://arnav03621202025_db_user:I1sH433dIVVNau8t@krishiraksha.lkutdeb.mongodb.net/?appName=Krishiraksha
+
+# Redis
+REDIS_URL=redis://default:AWTtAAIncDJhOTExZTAyMDY0OGQ0N2RlOWNjYTdmMmI2ZDVkN2I0OHAyMjU4Mzc@adequate-pup-25837.upstash.io:6379
+
+# JWT
+JWT_SECRET=KrishiRaksha2025_SecureProductionKey_a8f3d9e2c7b1x4y6z9w3v5u8t2r7q4n1m6k8j3h5g2f9
+JWT_ALGORITHM=HS256
+ACCESS_TOKEN_TTL=15m
+REFRESH_TOKEN_TTL=7d
+
+# Auth0
+AUTH0_DOMAIN=dev-rmy0t3cdrgia2obo.us.auth0.com
+AUTH0_CLIENT_ID=cSLOSm4FTUPRpQQO3oSd3nJWJCcRx4jx
+AUTH0_CLIENT_SECRET=SL_UScqkxKU_UDjMDJnOVvdxUYeC0sTLrUjCVsTrtI6Kbk6wWujVc9q9QF4QpFji
+AUTH0_AUDIENCE=cSLOSm4FTUPRpQQO3oSd3nJWJCcRx4jx
+
+# CORS (update after frontend deployed)
+CORS_ORIGIN=http://localhost:5173
+
+# Optional - Storage (leave empty for now)
+S3_ENDPOINT=
+MINIO_ACCESS_KEY=
+MINIO_SECRET_KEY=
+S3_BUCKET=
+
+# Optional - Blockchain (leave empty for now)
+BLOCKCHAIN_RPC_URL=
+BLOCKCHAIN_NETWORK=
+BLOCKCHAIN_PRIVATE_KEY=
+DEFAULT_WALLET_ADDRESS=
+KRISHIRAKSHA_CONTRACT_ADDRESS=
+BATCH_TRACEABILITY_CONTRACT_ADDRESS=
+KRISHISETU_CONTRACT_ADDRESS=
